@@ -22,6 +22,9 @@ export const env = {
     .split(',').map(s => s.trim()).filter(Boolean),
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  // backup models, used when the main one is overloaded (comma-separated)
+  geminiFallbacks: (process.env.GEMINI_FALLBACK_MODELS ?? 'gemini-3.5-flash-lite,gemini-3.6-flash')
+    .split(',').map(s => s.trim()).filter(Boolean),
   geminiThinking: (process.env.GEMINI_THINKING || 'LOW').toUpperCase(), // MINIMAL | LOW | MEDIUM | HIGH
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 };

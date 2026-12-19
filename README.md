@@ -99,6 +99,7 @@ npm run dev                 # http://localhost:5173
 | `CLIENT_ORIGIN` | Front-End-ის მისამართ(ებ)ი CORS-ისთვის, მძიმით გამოყოფილი |
 | `GEMINI_API_KEY` | Google AI Studio-ს API გასაღები |
 | `GEMINI_MODEL` | Gemini-ის მოდელი, მაგ. `gemini-3.8-flash` |
+| `GEMINI_FALLBACK_MODELS` | სათადარიგო მოდელები, თუ მთავარი გადატვირთულია (მძიმით), მაგ. `gemini-3.5-flash-lite,gemini-3.6-flash` |
 | `GEMINI_THINKING` | რამდენს „ფიქრობს“ მოდელი პასუხამდე: `MINIMAL`/`LOW`/`MEDIUM`/`HIGH` (ნაგულისხმევი `LOW` — სწრაფი შეფასება) |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID (Google-ით შესვლისთვის) |
 
