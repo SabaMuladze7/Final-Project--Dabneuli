@@ -13,6 +13,8 @@ let generate = async ({ system, prompt }) => {
     config: {
       systemInstruction: system,
       responseMimeType: 'application/json', // ask for JSON only
+      // Grading needs little "thinking"; the model's default level made each answer take about a minute.
+      thinkingConfig: { thinkingLevel: env.geminiThinking },
       // no maxOutputTokens: Georgian needs many tokens, and a cut-off reply is broken JSON
     },
   });
@@ -34,8 +36,9 @@ export async function askGemini(system, prompt, parse) {
       lastError = new Error('unexpected AI output');
     } catch (e) {
       lastError = e;
+      console.error(`Gemini attempt ${attempt} failed:`, e?.message?.slice(0, 300));
     }
   }
-  console.error('Gemini failed:', lastError?.message);
+  console.error('Gemini failed:', lastError?.message?.slice(0, 300));
   throw new ApiError(503, 'AI შეფასება დროებით მიუწვდომელია.');
 }
