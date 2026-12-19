@@ -160,7 +160,19 @@ describe('AI grading (Gemini mocked)', () => {
     const r = await request(app).post('/api/eval').send({ ...task, mode: 'why', choice: 'ა', answer: 'ხო' });
     assert.deepEqual(r.body, { relevant: false, feedback: 'ახსენი მიზეზი.' });
   });
-  test('broken AI output twice → 503, no crash', async () => {
+  test('main model overloaded → backup model answers', async () => {
+    const tried = [];
+    __setGenerate(async ({ model }) => {
+      tried.push(model);
+      if (tried.length === 1) throw new Error('503 UNAVAILABLE: high demand');
+      return '{"score":1,"skills":{},"feedback":"ნაწილობრივ."}';
+    });
+    const r = await request(app).post('/api/eval').send({ ...task, answer: 'რაღაც' });
+    assert.equal(r.status, 200);
+    assert.equal(tried.length, 2);
+    assert.notEqual(tried[0], tried[1]);
+  });
+  test('every model fails → 503, no crash', async () => {
     __setGenerate(async () => 'not json');
     const r = await request(app).post('/api/eval').send({ ...task, answer: 'რაღაც' });
     assert.equal(r.status, 503);

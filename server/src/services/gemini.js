@@ -6,15 +6,16 @@ let client = null;
 const getClient = () => (client ??= new GoogleGenAI({ apiKey: env.geminiApiKey }));
 
 // Tests replace the real call with a fake one, so they never spend money or need the network.
-let generate = async ({ system, prompt }) => {
+let generate = async ({ system, prompt, model }) => {
   const res = await getClient().models.generateContent({
-    model: env.geminiModel,
+    model,
     contents: prompt,
     config: {
       systemInstruction: system,
       responseMimeType: 'application/json', // ask for JSON only
-      // Grading needs little "thinking"; the model's default level made each answer take about a minute.
-      thinkingConfig: { thinkingLevel: env.geminiThinking },
+      // Grading needs little "thinking"; the default level made each answer take about a minute.
+      // "lite" models do not think much anyway, so they get no setting.
+      ...(model.includes('lite') ? {} : { thinkingConfig: { thinkingLevel: env.geminiThinking } }),
       // no maxOutputTokens: Georgian needs many tokens, and a cut-off reply is broken JSON
     },
   });
@@ -22,23 +23,22 @@ let generate = async ({ system, prompt }) => {
 };
 export const __setGenerate = fn => { generate = fn; };
 
-// Sends one grading request to Gemini and returns the checked result.
-// The API key is used only here, on the server: the browser never sees it.
+// Sends one grading request and returns the checked result.
+// Tries the main model first; if Google says it is overloaded (or the answer is broken),
+// tries the backup models in order. The API key is used only here, on the server.
 export async function askGemini(system, prompt, parse) {
   if (!env.geminiApiKey && process.env.NODE_ENV !== 'test') {
     throw new ApiError(503, 'AI შეფასება დროებით მიუწვდომელია.');
   }
-  let lastError;
-  for (let attempt = 1; attempt <= 2; attempt++) { // one retry: models sometimes return broken JSON
+  const models = [env.geminiModel, ...env.geminiFallbacks];
+  for (const model of models) {
     try {
-      const result = parse(await generate({ system, prompt }));
+      const result = parse(await generate({ system, prompt, model }));
       if (result) return result;
-      lastError = new Error('unexpected AI output');
+      console.error(`Gemini ${model}: unexpected output`);
     } catch (e) {
-      lastError = e;
-      console.error(`Gemini attempt ${attempt} failed:`, e?.message?.slice(0, 300));
+      console.error(`Gemini ${model} failed:`, e?.message?.slice(0, 300));
     }
   }
-  console.error('Gemini failed:', lastError?.message?.slice(0, 300));
   throw new ApiError(503, 'AI შეფასება დროებით მიუწვდომელია.');
 }
