@@ -51,5 +51,5 @@ export function GoogleButton({ compact = false, width, onDone }) {
   }, [compact, width]);
 
   if (!CLIENT_ID) return null;
-  return <div ref={box} />;
+  return <div ref={box} className="gbtn" />;
 }
