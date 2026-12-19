@@ -18,7 +18,7 @@ export const questionsApi = {
 
 export const evalApi = {
   // { score, skills, feedback }
-  open: body => api.post('/eval', { ...body, mode: 'open' }).then(r => r.data),
+  open: body => api.post('/eval', { ...body, mode: 'open' }, { timeout: 40000 }).then(r => r.data),
   // { relevant, feedback }
-  why: body => api.post('/eval', { ...body, mode: 'why' }).then(r => r.data),
+  why: body => api.post('/eval', { ...body, mode: 'why' }, { timeout: 40000 }).then(r => r.data),
 };
