@@ -36,6 +36,11 @@ describe('basics', () => {
     assert.equal(r.status, 200);
     assert.deepEqual(r.body, { ok: true });
   });
+  test('root describes the API', async () => {
+    const r = await request(app).get('/');
+    assert.equal(r.status, 200);
+    assert.equal(r.body.name, 'Dabneuli API');
+  });
   test('unknown route → 404 JSON', async () => {
     const r = await request(app).get('/api/nope');
     assert.equal(r.status, 404);

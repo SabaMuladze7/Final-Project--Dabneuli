@@ -24,6 +24,14 @@ export function createApp() {
   app.use(express.json({ limit: '10kb' }));
   if (env.nodeEnv !== 'test') app.use(morgan(env.nodeEnv === 'production' ? 'tiny' : 'dev'));
 
+  // The API's own address (what the course link opens): a short description instead of a 404.
+  app.get('/', (req, res) => res.json({
+    name: 'Dabneuli API',
+    status: 'ok',
+    frontend: 'https://dabneuli.vercel.app',
+    docs: 'https://github.com/SabaMuladze7/Final-Project--Dabneuli#api-endpoints',
+    endpoints: ['/api/health', '/api/auth', '/api/questions', '/api/eval'],
+  }));
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.use('/api/auth', authRoutes);
   app.use('/api/questions', questionRoutes);
