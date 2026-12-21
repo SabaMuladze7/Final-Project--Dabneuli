@@ -10,8 +10,9 @@ Full Stack დეველოპმენტის კურსის ფინ�
 
 | | |
 |---|---|
-| Front-End (Vercel) | _დეპლოიმენტის შემდეგ დაემატება_ |
-| Back-End API (Render) | _დეპლოიმენტის შემდეგ დაემატება_ |
+| Front-End (Vercel) | https://dabneuli.vercel.app |
+| Back-End API (Render) | https://dabneuli-api.onrender.com |
+| GitHub | https://github.com/SabaMuladze7/Final-Project--Dabneuli |
 
 ## ფუნქციონალი
 
@@ -141,6 +142,7 @@ npm run dev                 # http://localhost:5173
 
 | მეთოდი | მისამართი | დაცული | აღწერა |
 |---|---|---|---|
+| GET | `/` (`/api`-ის გარეშე) | — | API-ის მოკლე აღწერა |
 | GET | `/health` | — | სერვერის შემოწმება |
 | POST | `/auth/register` | — | `{ name, email, password }` → `{ token, user }` (201) |
 | POST | `/auth/login` | — | `{ email, password }` → `{ token, user }` |
@@ -155,7 +157,7 @@ npm run dev                 # http://localhost:5173
 
 სტატუსები: 400 (ვალიდაცია), 401 (შესვლა საჭიროა), 403 (სხვისი კითხვა), 404, 409 (ელფოსტა დაკავებულია), 429 (ბევრი მოთხოვნა), 503 (AI მიუწვდომელია).
 
-API-ის შესამოწმებლად Postman-ში შემოიტანე `docs/dabneuli.postman_collection.json` და გაუშვი ზემოდან ქვემოთ:
+API-ის შესამოწმებლად Postman-ში შემოიტანე `docs/dabneuli.postman_collection.json`, ცვლადი `baseUrl` დააყენე `https://dabneuli-api.onrender.com/api`-ზე (ან ლოკალურად `http://localhost:5000/api`) და გაუშვი ზემოდან ქვემოთ:
 შესვლა ტოკენს თავად ინახავს, კითხვის შექმნა — მის id-ს.
 
 ## უსაფრთხოება
@@ -176,6 +178,8 @@ API-ის შესამოწმებლად Postman-ში შემო�
 5. Google Cloud → OAuth client → Authorized JavaScript origins: დაამატე Vercel-ის მისამართი.
 
 Render-ის უფასო სერვერი უმოქმედობისას „იძინებს“ — პირველ მოთხოვნას ~50 წამი შეიძლება დასჭირდეს.
+
+AI შეფასებისთვის სერვერი ჯერ `GEMINI_MODEL`-ს იყენებს; თუ Google-ის მხარეს მოდელი გადატვირთულია, ავტომატურად გადადის `GEMINI_FALLBACK_MODELS`-ზე.
 
 ## AI-ის გამოყენება დეველოპმენტში
 
