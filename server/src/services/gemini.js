@@ -6,12 +6,13 @@ let client = null;
 const getClient = () => (client ??= new GoogleGenAI({ apiKey: env.geminiApiKey }));
 
 // Tests replace the real call with a fake one, so they never spend money or need the network.
-let generate = async ({ system, prompt, model }) => {
+let generate = async ({ system, prompt, model, signal }) => {
   const res = await getClient().models.generateContent({
     model,
     contents: prompt,
     config: {
       systemInstruction: system,
+      abortSignal: signal, // lets us give up on a request that hangs
       responseMimeType: 'application/json', // ask for JSON only
       // Grading needs little "thinking"; the default level made each answer take about a minute.
       // "lite" models do not think much anyway, so they get no setting.
@@ -23,8 +24,19 @@ let generate = async ({ system, prompt, model }) => {
 };
 export const __setGenerate = fn => { generate = fn; };
 
+// Rejects if the model has not answered in time, so a hanging request can not block the user.
+function withTimeout(run, ms) {
+  const ctrl = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => { ctrl.abort(); reject(new Error(`timeout after ${ms} ms`)); }, ms);
+  });
+  return Promise.race([run(ctrl.signal), timeout]).finally(() => clearTimeout(timer));
+}
+
 // Sends one grading request and returns the checked result.
-// Tries the main model first; if Google says it is overloaded (or the answer is broken),
+// Tries the main model first; if Google says it is overloaded, it does not answer in time,
+// or the answer is broken,
 // tries the backup models in order. The API key is used only here, on the server.
 export async function askGemini(system, prompt, parse) {
   if (!env.geminiApiKey && process.env.NODE_ENV !== 'test') {
@@ -33,7 +45,7 @@ export async function askGemini(system, prompt, parse) {
   const models = [env.geminiModel, ...env.geminiFallbacks];
   for (const model of models) {
     try {
-      const result = parse(await generate({ system, prompt, model }));
+      const result = parse(await withTimeout(signal => generate({ system, prompt, model, signal }), env.geminiTimeoutMs));
       if (result) return result;
       console.error(`Gemini ${model}: unexpected output`);
     } catch (e) {

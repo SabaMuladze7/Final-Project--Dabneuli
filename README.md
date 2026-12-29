@@ -102,6 +102,7 @@ npm run dev                 # http://localhost:5173
 | `GEMINI_MODEL` | Gemini-ის მოდელი, მაგ. `gemini-3.8-flash` |
 | `GEMINI_FALLBACK_MODELS` | სათადარიგო მოდელები, თუ მთავარი გადატვირთულია (მძიმით), მაგ. `gemini-3.5-flash-lite,gemini-3.6-flash` |
 | `GEMINI_THINKING` | რამდენს „ფიქრობს“ მოდელი პასუხამდე: `MINIMAL`/`LOW`/`MEDIUM`/`HIGH` (ნაგულისხმევი `LOW` — სწრაფი შეფასება) |
+| `GEMINI_TIMEOUT_MS` | რამდენ ხანს (მილიწამი) ელოდება სერვერი ერთ მოდელს, სანამ შემდეგზე გადავა (ნაგულისხმევი `9000`) |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID (Google-ით შესვლისთვის) |
 
 **client/.env.local**
@@ -179,7 +180,7 @@ API-ის შესამოწმებლად Postman-ში შემო�
 
 Render-ის უფასო სერვერი უმოქმედობისას „იძინებს“ — პირველ მოთხოვნას ~50 წამი შეიძლება დასჭირდეს.
 
-AI შეფასებისთვის სერვერი ჯერ `GEMINI_MODEL`-ს იყენებს; თუ Google-ის მხარეს მოდელი გადატვირთულია, ავტომატურად გადადის `GEMINI_FALLBACK_MODELS`-ზე.
+AI შეფასებისთვის სერვერი ჯერ `GEMINI_MODEL`-ს იყენებს; თუ Google-ის მხარეს მოდელი გადატვირთულია, ან `GEMINI_TIMEOUT_MS`-ში არ პასუხობს, ავტომატურად გადადის `GEMINI_FALLBACK_MODELS`-ზე.
 
 ## AI-ის გამოყენება დეველოპმენტში
 

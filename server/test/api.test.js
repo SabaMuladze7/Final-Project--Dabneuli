@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';
+process.env.GEMINI_TIMEOUT_MS = '200'; // short, so the "model hangs" test is quick
 
 const { MongoMemoryServer } = await import('mongodb-memory-server');
 const mongoose = (await import('mongoose')).default;
@@ -176,6 +177,20 @@ describe('AI grading (Gemini mocked)', () => {
     assert.equal(r.status, 200);
     assert.equal(tried.length, 2);
     assert.notEqual(tried[0], tried[1]);
+  });
+  test('main model hangs → gives up in time, backup model answers', async () => {
+    const tried = [];
+    __setGenerate(({ model, signal }) => {
+      tried.push(model);
+      if (tried.length === 1) return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
+      return Promise.resolve('{"score":2,"skills":{},"feedback":"კარგია."}');
+    });
+    const started = Date.now();
+    const r = await request(app).post('/api/eval').send({ ...task, answer: 'რაღაც' });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.score, 2);
+    assert.equal(tried.length, 2);
+    assert.ok(Date.now() - started < 2000);
   });
   test('every model fails → 503, no crash', async () => {
     __setGenerate(async () => 'not json');
