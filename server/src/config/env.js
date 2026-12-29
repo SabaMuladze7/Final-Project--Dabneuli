@@ -25,8 +25,8 @@ export const env = {
   // backup models, used when the main one is overloaded (comma-separated)
   geminiFallbacks: (process.env.GEMINI_FALLBACK_MODELS ?? 'gemini-3.5-flash-lite,gemini-3.6-flash')
     .split(',').map(s => s.trim()).filter(Boolean),
-  // how long to wait for one model before trying the next (ms)
-  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 9000,
+  // the longest one grading may take in total (ms); the site itself gives up after 40 s
+  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 35000,
   geminiThinking: (process.env.GEMINI_THINKING || 'LOW').toUpperCase(), // MINIMAL | LOW | MEDIUM | HIGH
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 };

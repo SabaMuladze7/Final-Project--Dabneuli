@@ -43,9 +43,13 @@ export async function askGemini(system, prompt, parse) {
     throw new ApiError(503, 'AI შეფასება დროებით მიუწვდომელია.');
   }
   const models = [env.geminiModel, ...env.geminiFallbacks];
+  const deadline = Date.now() + env.geminiTimeoutMs;
   for (const model of models) {
+    const left = deadline - Date.now();
+    if (left < 1000) break; // no time left for another model
+    // a backup only runs if the main model failed fast (e.g. "overloaded"), not after a long hang
     try {
-      const result = parse(await withTimeout(signal => generate({ system, prompt, model, signal }), env.geminiTimeoutMs));
+      const result = parse(await withTimeout(signal => generate({ system, prompt, model, signal }), left));
       if (result) return result;
       console.error(`Gemini ${model}: unexpected output`);
     } catch (e) {
